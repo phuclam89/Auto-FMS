@@ -1,0 +1,12 @@
+1. ChromeOptions options = new ChromeOptions();
+           options.addArguments("--auto-open-devtools-for-tabs");
+           driver = new ChromeDriver(options);
+           driver.get("https://demo.apollogix-staging.site/");
+           driver.manage().window().maximize();
+
+  Trong basetest khai báo như này để tự mở devtool
+
+ 2.         JavascriptExecutor js = (JavascriptExecutor) driver;
+           js.executeScript("debugger;");
+
+   Dán vào chỗ cần đóng băng UI để lấy Xpath
