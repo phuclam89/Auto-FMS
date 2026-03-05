@@ -24,6 +24,10 @@ public class ElementJOBtn {
     private WebElement btn_deletedepartmentPICDocument;
 
 
+    public WebElement getBtn_delete() {
+        return btn_delete;
+    }
+
     private WebElement btn_delete;
     public ElementJOBtn(ChromeDriver driver){
         btn_save = driver.findElement(By.xpath("//span[text() = 'Save']/parent::button"));
