@@ -2,23 +2,16 @@ package JobOrder;
 
 import Base.BaseTest;
 import Base.DataUtils;
-import Login.Login;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.*;
 
-import javax.lang.model.element.Element;
-import javax.lang.model.util.Elements;
 import java.time.Duration;
 import java.util.List;
-import java.util.TreeMap;
 
 public class JobOrderDetails extends BaseTest {
     JavascriptExecutor js;
@@ -30,6 +23,7 @@ public class JobOrderDetails extends BaseTest {
     String Jobno;
     WebElement status;
     ElementJODetails ElementJODetails;
+
     @BeforeClass()
     public void Setup() throws InterruptedException {
         ListJO.GoJobOrderlist();
@@ -37,6 +31,7 @@ public class JobOrderDetails extends BaseTest {
         hblNo = DataUtils.randomText(10);
 
     }
+
     @BeforeMethod
     public void DetailsJobOrder() throws InterruptedException {
         WebElement btn_plus = driver.findElement(By.xpath("//button[@type = 'button' and contains(@aria-label,'Shift + Enter')]"));
@@ -53,6 +48,7 @@ public class JobOrderDetails extends BaseTest {
         ElementJO = new ElementJO(driver);
         ElementJOBtn = new ElementJOBtn(driver);
     }
+
     @AfterMethod
     public void BackList() throws InterruptedException {
         ElementJO.getJobList().click();
@@ -66,41 +62,43 @@ public class JobOrderDetails extends BaseTest {
         List<WebElement> errorBlank = driver.findElements(By.xpath("//p[text() = 'This field cannot be blank' ]"));
         Assert.assertEquals(Elements.size(), errorBlank.size());
     }
+
     @Test
     public void CheckRequiredPolPOD() throws InterruptedException {
-        if (ElementJO.getType().getText().equals("IMPORT")){
-            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='pol-label']/span")).size(),0,"POL bị required khi type là Import"); // dấu * không tồn tại thì mảng này = 0;
-            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='pod-label']/span")).size(),0,"POD không required khi type là Import");
-            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='polEtd-label']/span")).size(),0,"ETD bị required khi type là Import");
-            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='podEta-label']/span")).size(),0,"ETA không required khi type là Import");
+        if (ElementJO.getType().getText().equals("IMPORT")) {
+            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='pol-label']/span")).size(), 0, "POL bị required khi type là Import"); // dấu * không tồn tại thì mảng này = 0;
+            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='pod-label']/span")).size(), 0, "POD không required khi type là Import");
+            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='polEtd-label']/span")).size(), 0, "ETD bị required khi type là Import");
+            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='podEta-label']/span")).size(), 0, "ETA không required khi type là Import");
             ElementJO.getType().click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'EXPORT']"))).click();
             Thread.sleep(500);
-            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='pod-label']/span")).size(),0,"POD bị required khi type là Export");
-            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='pol-label']/span")).size(),0,"POL không required khi type là Export");
-            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='podEta-label']/span")).size(),0,"ETA bị required khi type là Import");
-            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='polEtd-label']/span")).size(),0,"ETD không required khi type là Import");
-        }else{
-            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='pod-label']/span")).size(),0,"POD bị required khi type là Export");
-            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='pol-label']/span")).size(),0,"POL không required khi type là Export");
-            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='podEta-label']/span")).size(),0,"ETA bị required khi type là Import");
-            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='polEtd-label']/span")).size(),0,"ETD không required khi type là Import");
+            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='pod-label']/span")).size(), 0, "POD bị required khi type là Export");
+            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='pol-label']/span")).size(), 0, "POL không required khi type là Export");
+            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='podEta-label']/span")).size(), 0, "ETA bị required khi type là Import");
+            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='polEtd-label']/span")).size(), 0, "ETD không required khi type là Import");
+        } else {
+            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='pod-label']/span")).size(), 0, "POD bị required khi type là Export");
+            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='pol-label']/span")).size(), 0, "POL không required khi type là Export");
+            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='podEta-label']/span")).size(), 0, "ETA bị required khi type là Import");
+            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='polEtd-label']/span")).size(), 0, "ETD không required khi type là Import");
             ElementJO.getType().click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'IMPORT']"))).click();
             Thread.sleep(500);
-            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='pol-label']/span")).size(),0,"POL bị required khi type là Import");
-            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='pod-label']/span")).size(),0,"POD không required khi type là Import");
-            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='polEtd-label']/span")).size(),0,"ETD bị required khi type là Import");
-            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='podEta-label']/span")).size(),0,"ETA không required khi type là Import");
+            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='pol-label']/span")).size(), 0, "POL bị required khi type là Import");
+            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='pod-label']/span")).size(), 0, "POD không required khi type là Import");
+            Assert.assertEquals(driver.findElements(By.xpath("//label[@id='polEtd-label']/span")).size(), 0, "ETD bị required khi type là Import");
+            Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='podEta-label']/span")).size(), 0, "ETA không required khi type là Import");
         }
     }
+
     @Test
-    public void DisableFieldModeAir(){
-    if (!ElementJO.getFreightMode().getText().equals("AIR")){
-        ElementJO.getFreightMode().click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'AIR']"))).click();
-    }
-        Assert.assertEquals(driver.findElements(By.xpath("//label[@id='contMode-label']/following-sibling::div")).size(),0,"Cont Mode vẫn hiển thị khi Mode là AIR");
+    public void DisableFieldModeAir() {
+        if (!ElementJO.getFreightMode().getText().equals("AIR")) {
+            ElementJO.getFreightMode().click();
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'AIR']"))).click();
+        }
+        Assert.assertEquals(driver.findElements(By.xpath("//label[@id='contMode-label']/following-sibling::div")).size(), 0, "Cont Mode vẫn hiển thị khi Mode là AIR");
     }
 
 
@@ -109,52 +107,53 @@ public class JobOrderDetails extends BaseTest {
         //Case Import
         Assert.assertEquals(ElementJO.getType().getText(), "IMPORT");
 //        Assert.assertEquals(ElementJO.getCheckbox_Destination_inland_transport().getAttribute("value"),"false");
-        Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()),"PIC Transport Enable");
+        Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable");
         //Case Export
         System.out.println(ElementJO.getType().getText());
-        if (ElementJO.getType().getText().equals("IMPORT")){
+        if (ElementJO.getType().getText().equals("IMPORT")) {
             ElementJO.getType().click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'EXPORT']"))).click();
             Thread.sleep(500);
         }
-        Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()),"PIC Transport Enable");
+        Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable");
     }
 
     @Test //CheckEnable PIC-Transport khi chọn inland transport
     public void CheckEnablepicTransportNew() throws InterruptedException {
         // Import -----------------------------------
-        if (ElementJO.getType().getText().equals("EXPORT")){
+        if (ElementJO.getType().getText().equals("EXPORT")) {
             ElementJO.getType().click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'IMPORT']"))).click();
             Thread.sleep(500);
         }
-        if(ElementJO.getCheckbox_Destination_inland_transport().getAttribute("value").equals("false")){
-            Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()),"PIC Transport Enable Case IMPORT");
+        if (ElementJO.getCheckbox_Destination_inland_transport().getAttribute("value").equals("false")) {
+            Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable Case IMPORT");
             ElementJO.getCheckbox_Destination_inland_transport().click();
             Thread.sleep(500);
         }
-        Assert.assertTrue(CheckEnable(ElementJO.getDepartment_PICTransport()),"PIC Transport Disable Case IMPORT");
+        Assert.assertTrue(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Disable Case IMPORT");
         // Export -----------------------------------
-        if (ElementJO.getType().getText().equals("IMPORT")){
+        if (ElementJO.getType().getText().equals("IMPORT")) {
             ElementJO.getType().click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'EXPORT']"))).click();
             Thread.sleep(500);
         }
-        if(ElementJO.getCheckbox_Origin_inland_transport().getAttribute("value").equals("false")){
-            Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()),"PIC Transport Enable Case EXPORT");
+        if (ElementJO.getCheckbox_Origin_inland_transport().getAttribute("value").equals("false")) {
+            Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable Case EXPORT");
             ElementJO.getCheckbox_Origin_inland_transport().click();
             Thread.sleep(500);
         }
-        Assert.assertTrue(CheckEnable(ElementJO.getDepartment_PICTransport()),"PIC Transport Disable Case EXPORT");
+        Assert.assertTrue(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Disable Case EXPORT");
     }
+
     //Có service thì phải check vào destination làm sau
 //    @Test
 //    public void JobOrderBoth() throws InterruptedException{
 //        CreateJobOrder("FCL","IMPORT",true,true);
 //    }
     @Test
-    public void JobOrderOnlyShipment() throws InterruptedException{
-        CreateJobOrder("FCL","IMPORT",true,false);
+    public void JobOrderOnlyShipment() throws InterruptedException {
+        CreateJobOrder("FCL", "IMPORT", true, false);
         DetailsCheck(Jobno);
 //        DeleteJO(Jobno);
     }
@@ -165,29 +164,31 @@ public class JobOrderDetails extends BaseTest {
     // Trả về false nếu field bị disable
 
     public boolean CheckEnable(WebElement Element) {
-        return  Element.isEnabled();
+        return Element.isEnabled();
     }
-    public boolean CheckNull(String string){
-        if (string == ""){  //getText không trả null mà trả "" nếu không có giá trị
+
+    public boolean CheckNull(String string) {
+        if (string == "") {  //getText không trả null mà trả "" nếu không có giá trị
             return true;
         }
         return false;
     }
-    public void CreateJobOrder(String ContMode,String Type,Boolean shipment, Boolean service) throws InterruptedException { //( Contmode ,Import/Export/, Có shipment thì truyền 1, Có service thì truyền 1
-        Assert.assertEquals(ElementJO.getFreightMode().getText(),"OCEAN","Mặc định MODE không phải OCEAN");
-        Assert.assertEquals(ElementJO.getType().getText(),"IMPORT","Mặc định TYPE không phải IMPORT");
-        Assert.assertTrue(CheckNull(ElementJO.getCont_Mode().getText()),"Mặc định Cont Mode không null");
-        if (ContMode.equals("FCL")){
+
+    public void CreateJobOrder(String ContMode, String Type, Boolean shipment, Boolean service) throws InterruptedException { //( Contmode ,Import/Export/, Có shipment thì truyền 1, Có service thì truyền 1
+        Assert.assertEquals(ElementJO.getFreightMode().getText(), "OCEAN", "Mặc định MODE không phải OCEAN");
+        Assert.assertEquals(ElementJO.getType().getText(), "IMPORT", "Mặc định TYPE không phải IMPORT");
+        Assert.assertTrue(CheckNull(ElementJO.getCont_Mode().getText()), "Mặc định Cont Mode không null");
+        if (ContMode.equals("FCL")) {
             ElementJO.getCont_Mode().click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'FCL']"))).click();
         }
-        if(ContMode.equals("LCL")){
+        if (ContMode.equals("LCL")) {
             ElementJO.getCont_Mode().click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'LCL']"))).click();
         }
-        if(!Type.equals(ElementJO.getType().getText())){
+        if (!Type.equals(ElementJO.getType().getText())) {
             ElementJO.getType().click();
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = '"+Type+"']"))).click();
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = '" + Type + "']"))).click();
 
         }
         ElementJO.getShipmentType().click();
@@ -218,24 +219,24 @@ public class JobOrderDetails extends BaseTest {
                 Assert.assertEquals(ElementJO.getPICDocsDepartment().getAttribute("value"), Type, "Type của PIC Document không cùng loại với Type");
             }
             ElementJO.getPICDocsName().sendKeys(JOController.ChoosePICDocumentStaff(Type));
-            WebElement PICDocStaff = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'"+JOController.ChoosePICDocumentStaff(Type)+"')]")));
+            WebElement PICDocStaff = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'" + JOController.ChoosePICDocumentStaff(Type) + "')]")));
             Thread.sleep(500);
             PICDocStaff.click();
-        }else {
+        } else {
             wait.until(ExpectedConditions.elementToBeClickable(ElementJOBtn.getBtn_deletedepartmentPICDocument())).click();
         }
-        if (service){
+        if (service) {
             //Xử lý PIC Logs
             if (ElementJO.getPICLogsDepartment().getAttribute("value").equals("")) { //check rỗng
                 ElementJO.getPICLogsDepartment().sendKeys("Logistics");
                 WebElement PICLogDepartment = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'Logistics')]")));
                 PICLogDepartment.click();
-            } 
+            }
             ElementJO.getPICLogsName().sendKeys(JOController.ChoosePICLogStaff());
             WebElement PICLogStaff = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'" + JOController.ChoosePICLogStaff() + "')]")));
             Thread.sleep(500);
             PICLogStaff.click();
-        }else {
+        } else {
             ElementJOBtn.getBtn_deletedepartmentPICLogistic().click();
         }
         ElementJOBtn.getBtn_save().click();
@@ -249,13 +250,12 @@ public class JobOrderDetails extends BaseTest {
         List<WebElement> Elements;
         //Kiêm tra xem có đang ở list không -> nếu ở list thì vào details
         Elements = driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
-        if (Elements.size() != 0)
-        {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '"+JobNo+"')]"))).click();
-        Thread.sleep(2000);
+        if (Elements.size() != 0) {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '" + JobNo + "')]"))).click();
+            Thread.sleep(2000);
         }
         Elements = driver.findElements(By.xpath("//span[contains(text(), 'JO')]"));
-        if(Elements.size() > 0 ){
+        if (Elements.size() > 0) {
             WebElement btn_action = driver.findElement(By.xpath("//span[contains(text(), 'Actions')]//parent::button"));
             js.executeScript("arguments[0].scrollIntoView({block: 'center'});", btn_action);
             Thread.sleep(1000);//Đợi layout ổn định
@@ -264,29 +264,25 @@ public class JobOrderDetails extends BaseTest {
             btn_cancel.click();
             Thread.sleep(500);
             List<WebElement> warnings = driver.findElements(By.xpath("//p[contains(text(),'confirm')]"));
-            Assert.assertNotEquals(warnings.size(),0,"Không hiển thị warning khi delete JO");
+            Assert.assertNotEquals(warnings.size(), 0, "Không hiển thị warning khi delete JO");
             WebElement btn_ok = driver.findElement(By.xpath("//span[contains(text(),'OK')]//parent::button"));
             btn_ok.click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[@role='alert' and contains(.,'Cancel')]")));
             wait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath("//*[@role='alert' and contains(.,'Cancel')]")));
             status = driver.findElement(By.xpath("//span[text()= 'Cancel']"));
-            Assert.assertEquals(status.getText(),"CANCEL");
+            Assert.assertEquals(status.getText(), "CANCEL");
         }
     }
 
-    public void DetailsCheck(String Jobno){
+    public void DetailsCheck(String Jobno) {
         List<WebElement> Elements;
         Elements = driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
-        if (Elements.size() != 0)
-        {
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '"+Jobno+"')]"))).click();
+        if (Elements.size() != 0) {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '" + Jobno + "')]"))).click();
         }
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@id = 'code' and @value ='"+Jobno+"']")));
-        ElementJODetails = new ElementJODetails(driver);
-        ElementJODetails.getStatusDraft();
-        System.out.println(ElementJODetails.getStatusDraft().getText());
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@id = 'code' and @value ='" + Jobno + "']")));
+        // Status draft
     }
-
 
 
 }

@@ -97,6 +97,16 @@ public class ElementJO {
     public WebElement getShipmentType() {
         return driver.findElement(By.xpath("//input[@id ='shipmentType']"));
     }
+    public WebElement getStatusDraft(){
+        return driver.findElement(By.xpath("//span[text() = 'Draft']"));
+    }
+    public WebElement getStatusActive() {
+        return  driver.findElement(By.xpath("//span[text() = 'Active']"));
+    }
+
+    public WebElement getStatusPending() {
+        return driver.findElement(By.xpath("//span[text() = 'Pending']"));
+    }
 
 
 
