@@ -25,11 +25,11 @@ public class JobOrderDetails extends BaseTest {
     JobOrderList ListJO = new JobOrderList();
     ElementJO ElementJO;
     ElementJOBtn ElementJOBtn;
-    ElementJODynamic ElementJODynamic;
     WebDriverWait wait;
     String hblNo;
     String Jobno;
     WebElement status;
+    ElementJODetails ElementJODetails;
     @BeforeClass()
     public void Setup() throws InterruptedException {
         ListJO.GoJobOrderlist();
@@ -154,16 +154,16 @@ public class JobOrderDetails extends BaseTest {
     @Test
     public void JobOrderOnlyShipment() throws InterruptedException{
         CreateJobOrder("FCL","IMPORT",true,false);
-        DeleteJO(Jobno);
+        DetailsCheck(Jobno);
+//        DeleteJO(Jobno);
     }
     @Test
     public void JobOrderOnlyService() throws InterruptedException{
         CreateJobOrder("FCL","IMPORT",false,true);
     }
-
-
-
     // Trả về false nếu field bị disable
+
+
     public boolean CheckEnable(WebElement Element) {
         return  Element.isEnabled();
     }
@@ -247,6 +247,7 @@ public class JobOrderDetails extends BaseTest {
 
     public void DeleteJO(String JobNo) throws InterruptedException {//Delete khi đã ở trong 1 JO details
         List<WebElement> Elements;
+        //Kiêm tra xem có đang ở list không -> nếu ở list thì vào details
         Elements = driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
         if (Elements.size() != 0)
         {
@@ -271,6 +272,19 @@ public class JobOrderDetails extends BaseTest {
             status = driver.findElement(By.xpath("//span[text()= 'Cancel']"));
             Assert.assertEquals(status.getText(),"CANCEL");
         }
+    }
+
+    public void DetailsCheck(String Jobno){
+        List<WebElement> Elements;
+        Elements = driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
+        if (Elements.size() != 0)
+        {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '"+Jobno+"')]"))).click();
+        }
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@id = 'code' and @value ='"+Jobno+"']")));
+        ElementJODetails = new ElementJODetails(driver);
+        ElementJODetails.getStatusDraft();
+        System.out.println(ElementJODetails.getStatusDraft().getText());
     }
 
 
