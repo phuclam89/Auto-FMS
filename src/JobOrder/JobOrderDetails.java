@@ -23,6 +23,9 @@ public class JobOrderDetails extends BaseTest {
     String Jobno;
     WebElement status;
     ElementJODetails ElementJODetails;
+    public String getJobno(){
+        return Jobno;
+    }
 
     @BeforeClass()
     public void Setup() throws InterruptedException {
@@ -42,8 +45,7 @@ public class JobOrderDetails extends BaseTest {
 //                ExpectedConditions.visibilityOfElementLocated(
 //                        By.xpath("//span[text() = 'New']"))), "New");
 //        }
-        Assert.assertEquals(
-                (driver.findElement(By.xpath("//span[text() = 'New']"))).getText(), "New");
+        Assert.assertEquals((driver.findElement(By.xpath("//span[text() = 'New']"))).getText(), "New");
         Thread.sleep(1000);
         ElementJO = new ElementJO(driver);
         ElementJOBtn = new ElementJOBtn(driver);
@@ -154,7 +156,9 @@ public class JobOrderDetails extends BaseTest {
     @Test
     public void JobOrderOnlyShipment() throws InterruptedException {
         CreateJobOrder("FCL", "IMPORT", true, false);
-        DetailsCheck(Jobno);
+
+        sendJO(Jobno);
+        Thread.sleep(10000);
 //        DeleteJO(Jobno);
     }
 //    @Test //Có service thì phải check vào destination làm sau
@@ -274,14 +278,17 @@ public class JobOrderDetails extends BaseTest {
         }
     }
 
-    public void DetailsCheck(String Jobno) {
+    public void sendJO(String Jobno) {
         List<WebElement> Elements;
         Elements = driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
         if (Elements.size() != 0) {
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '" + Jobno + "')]"))).click();
         }
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@id = 'code' and @value ='" + Jobno + "']")));
-        // Status draft
+        if (JOController.JOStatus().equals("Draft")) {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[text()= 'Rate']")));
+            ElementJO.getRatetab().click();
+        }
     }
 
 

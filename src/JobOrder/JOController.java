@@ -31,7 +31,7 @@ public class JOController extends BaseTest {
 
     public static String JOStatus() {
         List<WebElement> elements;
-        List<String> statuslist = new ArrayList<>(Arrays.asList("Draft", "Pending", "Active"));
+        List<String> statuslist = new ArrayList<>(Arrays.asList("Draft", "Pending", "Active","Declined"));
         for (String status : statuslist) {
             elements = driver.findElements(By.xpath("//span[text() = '" + status + "']"));
             if (elements.size() > 0) {

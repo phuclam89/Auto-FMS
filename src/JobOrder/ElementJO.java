@@ -107,6 +107,9 @@ public class ElementJO {
     public WebElement getStatusPending() {
         return driver.findElement(By.xpath("//span[text() = 'Pending']"));
     }
+    public WebElement getRatetab(){
+        return driver.findElement(By.xpath("//span[text()= 'Rate']"));
+    }
 
 
 

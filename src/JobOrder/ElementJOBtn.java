@@ -6,33 +6,30 @@ import org.openqa.selenium.chrome.ChromeDriver;
 
 public class ElementJOBtn {
     //Button,...
-    public WebElement getBtn_save() {
-        return btn_save;
+    ChromeDriver driver;
+
+    public ElementJOBtn(ChromeDriver driver) {
+        this.driver = driver;
     }
 
-    private WebElement btn_save;
+    public WebElement getBtn_save() {
+        return driver.findElement(By.xpath("//span[text() = 'Save']/parent::button"));
+    }
 
     public WebElement getBtn_deletedepartmentPICDocument() {
-        return btn_deletedepartmentPICDocument;
+        return driver.findElement(By.xpath("//label[@id ='personInCharges.5.department-label' and text() = 'Department']//following-sibling::div//button[.//*[local-name()='svg' and @data-testid='CloseIcon']]"));
     }
 
     public WebElement getBtn_deletedepartmentPICLogistic() {
-        return btn_deletedepartmentPICLogistic;
+        return driver.findElement(By.xpath("//label[@id ='personInCharges.4.department-label' and text() = 'Department']//following-sibling::div//*[local-name()='svg' and @data-testid='CloseIcon']"));
     }
-
-    private WebElement btn_deletedepartmentPICLogistic;
-    private WebElement btn_deletedepartmentPICDocument;
-
 
     public WebElement getBtn_delete() {
-        return btn_delete;
+        return null;
     }
 
-    private WebElement btn_delete;
-    public ElementJOBtn(ChromeDriver driver){
-        btn_save = driver.findElement(By.xpath("//span[text() = 'Save']/parent::button"));
-        btn_deletedepartmentPICDocument = driver.findElement(By.xpath("//label[@id ='personInCharges.5.department-label' and text() = 'Department']//following-sibling::div//button[.//*[local-name()='svg' and @data-testid='CloseIcon']]"));
-        btn_deletedepartmentPICLogistic = driver.findElement(By.xpath("//label[@id ='personInCharges.4.department-label' and text() = 'Department']//following-sibling::div//*[local-name()='svg' and @data-testid='CloseIcon']"));
+    public WebElement getBtn_add_rate(){
+        return driver.findElement(By.xpath("//span[text() = 'Selling Rate']/ancestor::div[@style ='padding: 0px;']//following-sibling::div//descendant::button[@aria-label='Shift + Enter']"));
     }
 
 }
