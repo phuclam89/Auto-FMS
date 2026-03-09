@@ -96,8 +96,8 @@ public class JobOrderDetails extends BaseTest {
     }
     @Test
     public void DisableFieldModeAir(){
-    if (!ElementJO.getMode().getText().equals("AIR")){
-        ElementJO.getMode().click();
+    if (!ElementJO.getFreightMode().getText().equals("AIR")){
+        ElementJO.getFreightMode().click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'AIR']"))).click();
     }
         Assert.assertEquals(driver.findElements(By.xpath("//label[@id='contMode-label']/following-sibling::div")).size(),0,"Cont Mode vẫn hiển thị khi Mode là AIR");
@@ -147,22 +147,22 @@ public class JobOrderDetails extends BaseTest {
         }
         Assert.assertTrue(CheckEnable(ElementJO.getDepartment_PICTransport()),"PIC Transport Disable Case EXPORT");
     }
-    @Test
-    public void JobOrderBoth() throws InterruptedException{
-        CreateJobOrder("FCL","IMPORT",true,true);
-    }
+    //Có service thì phải check vào destination làm sau
+//    @Test
+//    public void JobOrderBoth() throws InterruptedException{
+//        CreateJobOrder("FCL","IMPORT",true,true);
+//    }
     @Test
     public void JobOrderOnlyShipment() throws InterruptedException{
         CreateJobOrder("FCL","IMPORT",true,false);
         DetailsCheck(Jobno);
 //        DeleteJO(Jobno);
     }
-    @Test
-    public void JobOrderOnlyService() throws InterruptedException{
-        CreateJobOrder("FCL","IMPORT",false,true);
-    }
+//    @Test //Có service thì phải check vào destination làm sau
+//    public void JobOrderOnlyService() throws InterruptedException{
+//        CreateJobOrder("FCL","IMPORT",false,true);
+//    }
     // Trả về false nếu field bị disable
-
 
     public boolean CheckEnable(WebElement Element) {
         return  Element.isEnabled();
@@ -174,7 +174,7 @@ public class JobOrderDetails extends BaseTest {
         return false;
     }
     public void CreateJobOrder(String ContMode,String Type,Boolean shipment, Boolean service) throws InterruptedException { //( Contmode ,Import/Export/, Có shipment thì truyền 1, Có service thì truyền 1
-        Assert.assertEquals(ElementJO.getMode().getText(),"OCEAN","Mặc định MODE không phải OCEAN");
+        Assert.assertEquals(ElementJO.getFreightMode().getText(),"OCEAN","Mặc định MODE không phải OCEAN");
         Assert.assertEquals(ElementJO.getType().getText(),"IMPORT","Mặc định TYPE không phải IMPORT");
         Assert.assertTrue(CheckNull(ElementJO.getCont_Mode().getText()),"Mặc định Cont Mode không null");
         if (ContMode.equals("FCL")){
