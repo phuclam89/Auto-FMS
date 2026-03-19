@@ -1,24 +1,51 @@
 package JobOrder;
 
 import Base.BaseTest;
+import JobOrder.Element.ElementJO;
+import JobOrder.Element.ElementJOBtn;
+import JobOrder.Element.ElementRate;
+import JobOrder.Element.ElementRateBtn;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import java.time.Duration;
 import java.util.List;
 
 public class JobOrderRate extends BaseTest{
-    ElementJO elementJO = new ElementJO(driver);
-    ElementJOBtn elementJOBtn = new ElementJOBtn(driver);
+    ElementJO elementJO;
+    ElementJOBtn elementJOBtn;
+    JobOrderList ListJO = new JobOrderList();
     WebDriverWait wait;
     JobOrderDetails details;
+    ElementRateBtn elementRateBtn;
+    ElementRate elementRate;
+
+
+    @BeforeClass()
+    public void Setup() throws InterruptedException {
+        ListJO.GoJobOrderlist();
+        Thread.sleep(2000);
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        elementJO = new ElementJO(driver);
+        elementJOBtn = new ElementJOBtn(driver);
+        elementRate = new ElementRate(driver);
+        elementRateBtn = new ElementRateBtn(driver);
+    }
     @BeforeMethod
-    public void tabRate(String jobno){
+    public void tabRate() throws InterruptedException {
+        String jobno = "JO26030019";
         List<WebElement> Elements;
-        Elements = driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
+        Elements = elementJO.getListJO();
+        if (Elements.size() != 0) {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '" + jobno + "')]"))).click();
+            Thread.sleep(2000);
+        }
+        Elements = elementJO.getDetailJO();
         if (Elements.size() != 0) {
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '" + jobno + "')]"))).click();
         }
@@ -26,10 +53,14 @@ public class JobOrderRate extends BaseTest{
         if (JOController.JOStatus().equals("Draft")) {
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[text()= 'Rate']")));
             elementJO.getRatetab().click();
+            Thread.sleep(2000);
         }
     }
     @Test
     public void CreateSellingRate(){
-    elementJOBtn.getBtn_add_rate().click();
+        elementRateBtn.getBtn_add_rate().click();
+        elementRateBtn.getBtn_add_rate().click();
+        elementRateBtn.getBtn_add_rate().click();
+        System.out.println(elementRate.getQuantityofListSellingRate());
     }
 }

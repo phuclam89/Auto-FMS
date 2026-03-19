@@ -2,6 +2,9 @@ package JobOrder;
 
 import Base.BaseTest;
 import Base.DataUtils;
+import JobOrder.Element.ElementJO;
+import JobOrder.Element.ElementJOBtn;
+import JobOrder.Element.ElementJODetails;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
@@ -156,9 +159,6 @@ public class JobOrderDetails extends BaseTest {
     @Test
     public void JobOrderOnlyShipment() throws InterruptedException {
         CreateJobOrder("FCL", "IMPORT", true, false);
-
-        sendJO(Jobno);
-        Thread.sleep(10000);
 //        DeleteJO(Jobno);
     }
 //    @Test //Có service thì phải check vào destination làm sau

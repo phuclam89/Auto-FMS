@@ -2,6 +2,7 @@ package JobOrder;
 
 import Base.BaseTest;
 import Enum.RoleType;
+import JobOrder.Element.ElementJO;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 

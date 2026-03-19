@@ -1,4 +1,4 @@
-package JobOrder;
+package JobOrder.Element;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;

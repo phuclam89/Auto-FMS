@@ -1,11 +1,12 @@
-package JobOrder;
+package JobOrder.Element;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 
+import java.util.List;
+
 public class ElementJO {
-    //Các element nhập
     ChromeDriver driver;
     public ElementJO(ChromeDriver driver){
         this.driver = driver;
@@ -110,7 +111,12 @@ public class ElementJO {
     public WebElement getRatetab(){
         return driver.findElement(By.xpath("//span[text()= 'Rate']"));
     }
-
+    public List<WebElement> getListJO(){
+        return driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
+    }
+    public List<WebElement> getDetailJO(){
+        return driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
+    }
 
 
 
