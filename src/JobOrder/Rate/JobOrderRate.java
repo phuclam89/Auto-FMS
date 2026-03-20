@@ -65,17 +65,28 @@ public class JobOrderRate extends BaseTest {
 
     @Test
     public void createSellingRate() throws InterruptedException {
-        rateController.addRowSellingShipment("shipment");
+        rateController.addRowSellingRate("shipment");
         Thread.sleep(2000);
-        rateController.addRowSellingShipment("customs");
+        rateController.addRowSellingRate("customs");
         Thread.sleep(2000);
-        rateController.addRowSellingShipment("transport");
+        rateController.addRowSellingRate("transport");
+    }
+
+    @Test
+    public void createCostingRate() throws InterruptedException {
+        rateController.addRowCostingRate("Shipment");
     }
 
     @Test
     public void deleteSellingRate(){
         rateController.deleteRowsellingWip();
     }
+
+    @Test
+    public void deleteCostingRate(){
+        rateController.deleteRowcostingWip();
+    }
+
 
 
 }

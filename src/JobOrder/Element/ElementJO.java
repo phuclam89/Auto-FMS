@@ -5,12 +5,16 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 
 import java.util.List;
+import Enum.PersonInCharge;
 
 public class ElementJO {
     ChromeDriver driver;
-    public ElementJO(ChromeDriver driver){
+
+
+    public ElementJO(ChromeDriver driver) {
         this.driver = driver;
-        }
+    }
+
     public WebElement getType() {
         return driver.findElement(By.xpath("//input[@name = 'type']//preceding-sibling::div"));
     }
@@ -22,6 +26,7 @@ public class ElementJO {
     public WebElement getJobList() {
         return driver.findElement(By.xpath("//div[text()='Job Order']/parent::a/parent::li"));
     }
+
     public WebElement getCheckbox_Destination_inland_transport() {
         return driver.findElement(By.xpath("//div[@name = 'desIsTransport']"));
     }
@@ -98,28 +103,37 @@ public class ElementJO {
     public WebElement getShipmentType() {
         return driver.findElement(By.xpath("//input[@id ='shipmentType']"));
     }
-    public WebElement getStatusDraft(){
+
+    public WebElement getStatusDraft() {
         return driver.findElement(By.xpath("//span[text() = 'Draft']"));
     }
+
     public WebElement getStatusActive() {
-        return  driver.findElement(By.xpath("//span[text() = 'Active']"));
+        return driver.findElement(By.xpath("//span[text() = 'Active']"));
     }
 
     public WebElement getStatusPending() {
         return driver.findElement(By.xpath("//span[text() = 'Pending']"));
     }
-    public WebElement getRatetab(){
+
+    public WebElement getRatetab() {
         return driver.findElement(By.xpath("//span[text()= 'Rate']"));
     }
-    public List<WebElement> getListJO(){
+
+    public List<WebElement> getListJO() {
         return driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
     }
-    public List<WebElement> getDetailJO(){
+
+    public List<WebElement> getDetailJO() {
         return driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
     }
 
-
-
+    public WebElement statusPICservice(){
+        return driver.findElement(By.xpath("//span[text() = '"+PersonInCharge.PIC_SERVICE+"']/parent::div//following-sibling::div/span"));
+    }
+    public WebElement statusPICdoc(){
+        return driver.findElement(By.xpath("//span[text() = '"+PersonInCharge.PIC_DOCUMENT+"']/parent::div//following-sibling::div/span"));
+    }
 
 
 }

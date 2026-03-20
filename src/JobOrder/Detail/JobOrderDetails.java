@@ -6,6 +6,7 @@ import JobOrder.Element.ElementJO;
 import JobOrder.Element.ElementJOBtn;
 import JobOrder.Element.ElementJODetails;
 import JobOrder.JobOrderList;
+import JobOrder.Rate.RateController;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
@@ -21,12 +22,13 @@ public class JobOrderDetails extends BaseTest {
     JavascriptExecutor js;
     JobOrderList ListJO = new JobOrderList();
     ElementJO ElementJO;
-    ElementJOBtn ElementJOBtn;
+    ElementJOBtn elementJOBtn;
     WebDriverWait wait;
     String hblNo;
     String Jobno;
     WebElement status;
     ElementJODetails ElementJODetails;
+    RateController rateController;
     public String getJobno(){
         return Jobno;
     }
@@ -52,7 +54,8 @@ public class JobOrderDetails extends BaseTest {
         Assert.assertEquals((driver.findElement(By.xpath("//span[text() = 'New']"))).getText(), "New");
         Thread.sleep(1000);
         ElementJO = new ElementJO(driver);
-        ElementJOBtn = new ElementJOBtn(driver);
+        elementJOBtn = new ElementJOBtn(driver);
+        rateController = new RateController();
     }
 
     @AfterMethod
@@ -63,7 +66,7 @@ public class JobOrderDetails extends BaseTest {
     @Test
     public void AllFieldRequired() throws InterruptedException {
         Thread.sleep(1000);
-        ElementJOBtn.getBtn_save().click();
+        elementJOBtn.getBtn_save().click();
         List<WebElement> Elements = driver.findElements(By.xpath("//span[text() = '*' and @aria-hidden = 'true']"));
         List<WebElement> errorBlank = driver.findElements(By.xpath("//p[text() = 'This field cannot be blank' ]"));
         Assert.assertEquals(Elements.size(), errorBlank.size());
@@ -160,7 +163,7 @@ public class JobOrderDetails extends BaseTest {
     @Test
     public void JobOrderOnlyShipment() throws InterruptedException {
         CreateJobOrder("FCL", "IMPORT", true, false);
-//        DeleteJO(Jobno);
+        sendJO(getJobno());
     }
 //    @Test //Có service thì phải check vào destination làm sau
 //    public void JobOrderOnlyService() throws InterruptedException{
@@ -212,7 +215,7 @@ public class JobOrderDetails extends BaseTest {
         ElementJO.getARCode().sendKeys("CS002108");
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'CS002108')]"))).click();
         js = (JavascriptExecutor) driver;
-        js.executeScript("arguments[0].scrollIntoView({block: 'center'});", ElementJOBtn.getBtn_deletedepartmentPICDocument());
+        js.executeScript("arguments[0].scrollIntoView({block: 'center'});", elementJOBtn.getBtn_deletedepartmentPICDocument());
         Thread.sleep(500);//Đợi layout ổn định
         //Xử lý PIC Document
         if (shipment) {
@@ -228,7 +231,7 @@ public class JobOrderDetails extends BaseTest {
             Thread.sleep(500);
             PICDocStaff.click();
         } else {
-            wait.until(ExpectedConditions.elementToBeClickable(ElementJOBtn.getBtn_deletedepartmentPICDocument())).click();
+            wait.until(ExpectedConditions.elementToBeClickable(elementJOBtn.getBtn_deletedepartmentPICDocument())).click();
         }
         if (service) {
             //Xử lý PIC Logs
@@ -242,9 +245,9 @@ public class JobOrderDetails extends BaseTest {
             Thread.sleep(500);
             PICLogStaff.click();
         } else {
-            ElementJOBtn.getBtn_deletedepartmentPICLogistic().click();
+            elementJOBtn.getBtn_deletedepartmentPICLogistic().click();
         }
-        ElementJOBtn.getBtn_save().click();
+        elementJOBtn.getBtn_save().click();
 //        wait.until(ExpectedConditions.not(ExpectedConditions.textToBe(By.xpath("//span[text() = 'New']"),"New")));
         status = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[text()= 'Draft']")));
         Jobno = driver.findElement(By.xpath("//span[contains(text(), 'JO')]")).getText();
@@ -279,7 +282,7 @@ public class JobOrderDetails extends BaseTest {
         }
     }
 
-    public void sendJO(String Jobno) {
+    public void sendJO(String Jobno) throws InterruptedException {
         List<WebElement> Elements;
         Elements = driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
         if (Elements.size() != 0) {
@@ -289,6 +292,11 @@ public class JobOrderDetails extends BaseTest {
         if (JOController.JOStatus().equals("Draft")) {
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[text()= 'Rate']")));
             ElementJO.getRatetab().click();
+            Thread.sleep(1000);
+            rateController.createSellingRate_shipment();
+            Thread.sleep(2000);
+            rateController.createCostingRate_shipment();
+            Thread.sleep(2000);
         }
     }
 
