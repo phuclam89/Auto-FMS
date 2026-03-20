@@ -1,10 +1,13 @@
-package JobOrder;
+package JobOrder.Rate;
 
 import Base.BaseTest;
+import JobOrder.Detail.JOController;
+import JobOrder.Detail.JobOrderDetails;
 import JobOrder.Element.ElementJO;
 import JobOrder.Element.ElementJOBtn;
 import JobOrder.Element.ElementRate;
 import JobOrder.Element.ElementRateBtn;
+import JobOrder.JobOrderList;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -16,7 +19,7 @@ import org.testng.annotations.Test;
 import java.time.Duration;
 import java.util.List;
 
-public class JobOrderRate extends BaseTest{
+public class JobOrderRate extends BaseTest {
     ElementJO elementJO;
     ElementJOBtn elementJOBtn;
     JobOrderList ListJO = new JobOrderList();
@@ -24,6 +27,7 @@ public class JobOrderRate extends BaseTest{
     JobOrderDetails details;
     ElementRateBtn elementRateBtn;
     ElementRate elementRate;
+    RateController rateController;
 
 
     @BeforeClass()
@@ -35,7 +39,9 @@ public class JobOrderRate extends BaseTest{
         elementJOBtn = new ElementJOBtn(driver);
         elementRate = new ElementRate(driver);
         elementRateBtn = new ElementRateBtn(driver);
+        rateController = new RateController();
     }
+
     @BeforeMethod
     public void tabRate() throws InterruptedException {
         String jobno = "JO26030019";
@@ -56,11 +62,20 @@ public class JobOrderRate extends BaseTest{
             Thread.sleep(2000);
         }
     }
+
     @Test
-    public void CreateSellingRate(){
-        elementRateBtn.getBtn_add_rate().click();
-        elementRateBtn.getBtn_add_rate().click();
-        elementRateBtn.getBtn_add_rate().click();
-        System.out.println(elementRate.getQuantityofListSellingRate());
+    public void createSellingRate() throws InterruptedException {
+        rateController.addRowSellingShipment("shipment");
+        Thread.sleep(2000);
+        rateController.addRowSellingShipment("customs");
+        Thread.sleep(2000);
+        rateController.addRowSellingShipment("transport");
     }
+
+    @Test
+    public void deleteSellingRate(){
+        rateController.deleteRowsellingWip();
+    }
+
+
 }

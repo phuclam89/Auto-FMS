@@ -1,10 +1,11 @@
-package JobOrder;
+package JobOrder.Detail;
 
 import Base.BaseTest;
 import Base.DataUtils;
 import JobOrder.Element.ElementJO;
 import JobOrder.Element.ElementJOBtn;
 import JobOrder.Element.ElementJODetails;
+import JobOrder.JobOrderList;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;

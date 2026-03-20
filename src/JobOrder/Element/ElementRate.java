@@ -27,10 +27,20 @@ public class ElementRate {
     public WebElement getSellingUnitPrice(int location){
         return driver.findElement(By.xpath("//span[text() = 'Selling Rate']/parent::div/parent::div/parent::div/following-sibling::div//descendant::div[@role= 'row' and @row-index = '"+location+"']//div[@col-id ='unitPrice']"));
     }
+    public WebElement InputSellingUnitPrice(int location){
+        return driver.findElement(By.xpath("//span[text() = 'Selling Rate']/parent::div/parent::div/parent::div/following-sibling::div//descendant::div[@role= 'row' and @row-index = '"+location+"']//div[@col-id ='unitPrice']//span"));
+    }
     public WebElement getSellingQuantity(int location){
         return driver.findElement(By.xpath("//span[text() = 'Selling Rate']/parent::div/parent::div/parent::div/following-sibling::div//descendant::div[@role= 'row' and @row-index = '"+location+"']//div[@col-id ='quantity']"));
+    }
+    public WebElement InputSellingQuantity(int location){
+        return driver.findElement(By.xpath("//span[text() = 'Selling Rate']/parent::div/parent::div/parent::div/following-sibling::div//descendant::div[@role= 'row' and @row-index = '"+location+"']//div[@col-id ='quantity']//span"));
     }
     public WebElement getSellingSubtotal(int location){
         return driver.findElement(By.xpath("//span[text() = 'Selling Rate']/parent::div/parent::div/parent::div/following-sibling::div//descendant::div[@role= 'row' and @row-index = '"+location+"']//div[@col-id ='estSubTotal']"));
     }
+    public WebElement getSellingWipSource(int location){
+        return driver.findElement(By.xpath("//span[text() = 'Selling Rate']/parent::div/parent::div/parent::div/following-sibling::div//descendant::div[@role= 'row' and @row-index = '"+location+"']//div[@col-id ='wipSourceType']"));
+    }
+
 }

@@ -1,4 +1,4 @@
-package JobOrder;
+package JobOrder.Detail;
 
 import Base.BaseTest;
 import Enum.RoleType;
