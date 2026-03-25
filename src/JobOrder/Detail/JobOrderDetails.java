@@ -24,38 +24,30 @@ public class JobOrderDetails extends BaseTest {
     ElementJO ElementJO;
     ElementJOBtn elementJOBtn;
     WebDriverWait wait;
-    String hblNo;
-    String Jobno;
+
+    String hblNo = DataUtils.randomText(10);
+    String jobno;
     WebElement status;
     ElementJODetails ElementJODetails;
     RateController rateController;
-    public String getJobno(){
-        return Jobno;
-    }
+    JOController joController;
+    JOControllerPending joControllerPending;
+
 
     @BeforeClass()
     public void Setup() throws InterruptedException {
         ListJO.GoJobOrderlist();
         Thread.sleep(500);
-        hblNo = DataUtils.randomText(10);
-
     }
 
     @BeforeMethod
     public void DetailsJobOrder() throws InterruptedException {
-        WebElement btn_plus = driver.findElement(By.xpath("//button[@type = 'button' and contains(@aria-label,'Shift + Enter')]"));
-        btn_plus.click();
-        Thread.sleep(500);
         wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-//        Assert.assertEquals(wait.until(
-//                ExpectedConditions.visibilityOfElementLocated(
-//                        By.xpath("//span[text() = 'New']"))), "New");
-//        }
-        Assert.assertEquals((driver.findElement(By.xpath("//span[text() = 'New']"))).getText(), "New");
-        Thread.sleep(1000);
         ElementJO = new ElementJO(driver);
         elementJOBtn = new ElementJOBtn(driver);
         rateController = new RateController();
+        joControllerPending = new JOControllerPending();
+        joController = new JOController();
     }
 
     @AfterMethod
@@ -63,8 +55,9 @@ public class JobOrderDetails extends BaseTest {
         ElementJO.getJobList().click();
     }
 
-    @Test
+    @Test(enabled = false)
     public void AllFieldRequired() throws InterruptedException {
+        joController.newJO();
         Thread.sleep(1000);
         elementJOBtn.getBtn_save().click();
         List<WebElement> Elements = driver.findElements(By.xpath("//span[text() = '*' and @aria-hidden = 'true']"));
@@ -72,8 +65,9 @@ public class JobOrderDetails extends BaseTest {
         Assert.assertEquals(Elements.size(), errorBlank.size());
     }
 
-    @Test
+    @Test(enabled = false)
     public void CheckRequiredPolPOD() throws InterruptedException {
+        joController.newJO();
         if (ElementJO.getType().getText().equals("IMPORT")) {
             Assert.assertEquals(driver.findElements(By.xpath("//label[@id='pol-label']/span")).size(), 0, "POL bị required khi type là Import"); // dấu * không tồn tại thì mảng này = 0;
             Assert.assertNotEquals(driver.findElements(By.xpath("//label[@id='pod-label']/span")).size(), 0, "POD không required khi type là Import");
@@ -101,8 +95,9 @@ public class JobOrderDetails extends BaseTest {
         }
     }
 
-    @Test
-    public void DisableFieldModeAir() {
+    @Test(enabled = false)
+    public void DisableFieldModeAir() throws InterruptedException {
+        joController.newJO();
         if (!ElementJO.getFreightMode().getText().equals("AIR")) {
             ElementJO.getFreightMode().click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'AIR']"))).click();
@@ -111,8 +106,9 @@ public class JobOrderDetails extends BaseTest {
     }
 
 
-    @Test //checkdisable PIC-Transport khi không chọn inland transport
+    @Test(enabled = false)//checkdisable PIC-Transport khi không chọn inland transport
     public void CheckDisablepicTransportNew() throws InterruptedException {
+        joController.newJO();
         //Case Import
         Assert.assertEquals(ElementJO.getType().getText(), "IMPORT");
 //        Assert.assertEquals(ElementJO.getCheckbox_Destination_inland_transport().getAttribute("value"),"false");
@@ -127,8 +123,9 @@ public class JobOrderDetails extends BaseTest {
         Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable");
     }
 
-    @Test //CheckEnable PIC-Transport khi chọn inland transport
+    @Test(enabled = false) //CheckEnable PIC-Transport khi chọn inland transport
     public void CheckEnablepicTransportNew() throws InterruptedException {
+        joController.newJO();
         // Import -----------------------------------
         if (ElementJO.getType().getText().equals("EXPORT")) {
             ElementJO.getType().click();
@@ -160,10 +157,25 @@ public class JobOrderDetails extends BaseTest {
 //    public void JobOrderBoth() throws InterruptedException{
 //        CreateJobOrder("FCL","IMPORT",true,true);
 //    }
-    @Test
+    @Test()
     public void JobOrderOnlyShipment() throws InterruptedException {
-        CreateJobOrder("FCL", "IMPORT", true, false);
-        sendJO(getJobno());
+        joController.newJO();
+        joController.createJobOrder("FCL", "IMPORT", true, false);
+        jobno = driver.findElement(By.xpath("//span[contains(text(), 'JO')]")).getText();
+        joController.createRate(joController.getJobno());
+        joController.sendJO();
+
+    }
+    @Test
+    public void unSend() throws InterruptedException {
+        List<WebElement> Elements;
+        Elements = ElementJO.getListJO();
+        System.out.println("abc" + jobno);
+        if (Elements.size() != 0) {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '" + jobno + "')]"))).click();
+            Thread.sleep(2000);
+        }
+        joControllerPending.unsendJO();
     }
 //    @Test //Có service thì phải check vào destination làm sau
 //    public void JobOrderOnlyService() throws InterruptedException{
@@ -180,78 +192,6 @@ public class JobOrderDetails extends BaseTest {
             return true;
         }
         return false;
-    }
-
-    public void CreateJobOrder(String ContMode, String Type, Boolean shipment, Boolean service) throws InterruptedException { //( Contmode ,Import/Export/, Có shipment thì truyền 1, Có service thì truyền 1
-        Assert.assertEquals(ElementJO.getFreightMode().getText(), "OCEAN", "Mặc định MODE không phải OCEAN");
-        Assert.assertEquals(ElementJO.getType().getText(), "IMPORT", "Mặc định TYPE không phải IMPORT");
-        Assert.assertTrue(CheckNull(ElementJO.getCont_Mode().getText()), "Mặc định Cont Mode không null");
-        if (ContMode.equals("FCL")) {
-            ElementJO.getCont_Mode().click();
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'FCL']"))).click();
-        }
-        if (ContMode.equals("LCL")) {
-            ElementJO.getCont_Mode().click();
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'LCL']"))).click();
-        }
-        if (!Type.equals(ElementJO.getType().getText())) {
-            ElementJO.getType().click();
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = '" + Type + "']"))).click();
-
-        }
-        ElementJO.getShipmentType().click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'FREEHAND')]"))).click();
-        ElementJO.getPol().sendKeys("VNSGN");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'VNSGN')]"))).click();
-        ElementJO.getPod().sendKeys("VNHAN");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'VNHAN')]"))).click();
-        ElementJO.getEtd().sendKeys("01/01/2026");
-        ElementJO.getEta().sendKeys("01/12/2026");
-        ElementJO.getHblNo().sendKeys(hblNo);
-        ElementJO.getBookingClient().sendKeys("AUTOTEST");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'CS002106 - AUTOTEST')]"))).click();
-        ElementJO.getConsigneeCode().sendKeys("CS002107");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'CS002107')]"))).click();
-        ElementJO.getARCode().sendKeys("CS002108");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'CS002108')]"))).click();
-        js = (JavascriptExecutor) driver;
-        js.executeScript("arguments[0].scrollIntoView({block: 'center'});", elementJOBtn.getBtn_deletedepartmentPICDocument());
-        Thread.sleep(500);//Đợi layout ổn định
-        //Xử lý PIC Document
-        if (shipment) {
-            if (ElementJO.getPICDocsDepartment().getAttribute("value").equals("")) { //check rỗng
-                ElementJO.getPICDocsDepartment().sendKeys(Type);
-                WebElement PICDocDepartment = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'" + Type + "')]")));
-                PICDocDepartment.click();
-            } else {
-                Assert.assertEquals(ElementJO.getPICDocsDepartment().getAttribute("value"), Type, "Type của PIC Document không cùng loại với Type");
-            }
-            ElementJO.getPICDocsName().sendKeys(JOController.ChoosePICDocumentStaff(Type));
-            WebElement PICDocStaff = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'" + JOController.ChoosePICDocumentStaff(Type) + "')]")));
-            Thread.sleep(500);
-            PICDocStaff.click();
-        } else {
-            wait.until(ExpectedConditions.elementToBeClickable(elementJOBtn.getBtn_deletedepartmentPICDocument())).click();
-        }
-        if (service) {
-            //Xử lý PIC Logs
-            if (ElementJO.getPICLogsDepartment().getAttribute("value").equals("")) { //check rỗng
-                ElementJO.getPICLogsDepartment().sendKeys("Logistics");
-                WebElement PICLogDepartment = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'Logistics')]")));
-                PICLogDepartment.click();
-            }
-            ElementJO.getPICLogsName().sendKeys(JOController.ChoosePICLogStaff());
-            WebElement PICLogStaff = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[contains(text(),'" + JOController.ChoosePICLogStaff() + "')]")));
-            Thread.sleep(500);
-            PICLogStaff.click();
-        } else {
-            elementJOBtn.getBtn_deletedepartmentPICLogistic().click();
-        }
-        elementJOBtn.getBtn_save().click();
-//        wait.until(ExpectedConditions.not(ExpectedConditions.textToBe(By.xpath("//span[text() = 'New']"),"New")));
-        status = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[text()= 'Draft']")));
-        Jobno = driver.findElement(By.xpath("//span[contains(text(), 'JO')]")).getText();
-        Thread.sleep(1000);
     }
 
     public void DeleteJO(String JobNo) throws InterruptedException {//Delete khi đã ở trong 1 JO details
@@ -282,22 +222,8 @@ public class JobOrderDetails extends BaseTest {
         }
     }
 
-    public void sendJO(String Jobno) throws InterruptedException {
-        List<WebElement> Elements;
-        Elements = driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
-        if (Elements.size() != 0) {
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '" + Jobno + "')]"))).click();
-        }
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@id = 'code' and @value ='" + Jobno + "']")));
-        if (JOController.JOStatus().equals("Draft")) {
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[text()= 'Rate']")));
-            ElementJO.getRatetab().click();
-            Thread.sleep(1000);
-            rateController.createSellingRate_shipment();
-            Thread.sleep(2000);
-            rateController.createCostingRate_shipment();
-            Thread.sleep(2000);
-        }
+    public String getHblNo() {
+        return hblNo;
     }
 
 

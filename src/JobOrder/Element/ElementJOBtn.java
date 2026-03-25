@@ -34,6 +34,12 @@ public class ElementJOBtn {
     public WebElement btn_ok(){
         return driver.findElement(By.xpath("//button[@style = 'box-shadow: none; background-color: transparent; flex: 1 1 0%; margin-left: 0px; margin-right: 8px; padding-left: 16px; padding-right: 16px; border-radius: 4px; opacity: 1; align-self: center; height: 34px; min-width: 34px; border-color: rgb(244, 67, 54); border-width: 1px; border-style: solid;']"));
     }
+    public WebElement btn_sendJO(){
+        return driver.findElement(By.xpath("//span[text()='Send Job Order']/parent::button"));
+    }
+    public WebElement btn_Save_inPopupSendJO(){
+        return driver.findElement(By.xpath("//p[text()='Send this Job Order to the following Person(s) In Charge?']/parent::div//child::button"));
+    }
 
 
 

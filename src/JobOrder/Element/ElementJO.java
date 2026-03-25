@@ -129,10 +129,10 @@ public class ElementJO {
     }
 
     public WebElement statusPICservice(){
-        return driver.findElement(By.xpath("//span[text() = '"+PersonInCharge.PIC_SERVICE+"']/parent::div//following-sibling::div/span"));
+        return driver.findElement(By.xpath("//span[text() = '"+PersonInCharge.PIC_SERVICE.getDisplay()+"']/parent::div//following-sibling::div/span"));
     }
     public WebElement statusPICdoc(){
-        return driver.findElement(By.xpath("//span[text() = '"+PersonInCharge.PIC_DOCUMENT+"']/parent::div//following-sibling::div/span"));
+        return driver.findElement(By.xpath("//span[text() = '"+PersonInCharge.PIC_DOCUMENT.getDisplay()+"']/parent::div//following-sibling::div/span"));
     }
 
 
