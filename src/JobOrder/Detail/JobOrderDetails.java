@@ -14,7 +14,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.*;
-
+import Enum.Type;
 import java.time.Duration;
 import java.util.List;
 
@@ -112,7 +112,7 @@ public class JobOrderDetails extends BaseTest {
         //Case Import
         Assert.assertEquals(ElementJO.getType().getText(), "IMPORT");
 //        Assert.assertEquals(ElementJO.getCheckbox_Destination_inland_transport().getAttribute("value"),"false");
-        Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable");
+        Assert.assertFalse(joController.CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable");
         //Case Export
         System.out.println(ElementJO.getType().getText());
         if (ElementJO.getType().getText().equals("IMPORT")) {
@@ -120,7 +120,7 @@ public class JobOrderDetails extends BaseTest {
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//li[text() = 'EXPORT']"))).click();
             Thread.sleep(500);
         }
-        Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable");
+        Assert.assertFalse(joController.CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable");
     }
 
     @Test(enabled = false) //CheckEnable PIC-Transport khi chọn inland transport
@@ -133,11 +133,11 @@ public class JobOrderDetails extends BaseTest {
             Thread.sleep(500);
         }
         if (ElementJO.getCheckbox_Destination_inland_transport().getAttribute("value").equals("false")) {
-            Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable Case IMPORT");
+            Assert.assertFalse(joController.CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable Case IMPORT");
             ElementJO.getCheckbox_Destination_inland_transport().click();
             Thread.sleep(500);
         }
-        Assert.assertTrue(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Disable Case IMPORT");
+        Assert.assertTrue(joController.CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Disable Case IMPORT");
         // Export -----------------------------------
         if (ElementJO.getType().getText().equals("IMPORT")) {
             ElementJO.getType().click();
@@ -145,37 +145,46 @@ public class JobOrderDetails extends BaseTest {
             Thread.sleep(500);
         }
         if (ElementJO.getCheckbox_Origin_inland_transport().getAttribute("value").equals("false")) {
-            Assert.assertFalse(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable Case EXPORT");
+            Assert.assertFalse(joController.CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Enable Case EXPORT");
             ElementJO.getCheckbox_Origin_inland_transport().click();
             Thread.sleep(500);
         }
-        Assert.assertTrue(CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Disable Case EXPORT");
+        Assert.assertTrue(joController.CheckEnable(ElementJO.getDepartment_PICTransport()), "PIC Transport Disable Case EXPORT");
     }
 
     //Có service thì phải check vào destination làm sau
-//    @Test
-//    public void JobOrderBoth() throws InterruptedException{
-//        CreateJobOrder("FCL","IMPORT",true,true);
-//    }
-    @Test()
-    public void JobOrderOnlyShipment() throws InterruptedException {
+    @Test(priority = 1)
+    public void JobOrderBoth() throws InterruptedException{
         joController.newJO();
-        joController.createJobOrder("FCL", "IMPORT", true, false);
+        joController.createJobOrder("FCL",Type.IMP.getDisplay(),true,true);
         jobno = driver.findElement(By.xpath("//span[contains(text(), 'JO')]")).getText();
-        joController.createRate(joController.getJobno());
+        joController.createRate_haveShipmentandCustoms(joController.getJobno());
         joController.sendJO();
 
     }
-    @Test
+    @Test(priority = 1)
+    public void JobOrderOnlyShipment() throws InterruptedException {
+        joController.newJO();
+        joController.createJobOrder("FCL",Type.IMP.getDisplay(), true, false);
+        jobno = driver.findElement(By.xpath("//span[contains(text(), 'JO')]")).getText();
+        joController.createRate(joController.getJobno());
+        joController.sendJO();
+    }
+    @Test(dependsOnMethods = "JobOrderOnlyShipment")
     public void unSend() throws InterruptedException {
         List<WebElement> Elements;
         Elements = ElementJO.getListJO();
-        System.out.println("abc" + jobno);
+//        jobno = "JO25100201";
         if (Elements.size() != 0) {
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '" + jobno + "')]"))).click();
             Thread.sleep(2000);
         }
         joControllerPending.unsendJO();
+    }
+
+    @Test(enabled = false)
+    public void deleteJO() throws InterruptedException {
+        joController.deleteJO(joController.getJobno());
     }
 //    @Test //Có service thì phải check vào destination làm sau
 //    public void JobOrderOnlyService() throws InterruptedException{
@@ -183,9 +192,6 @@ public class JobOrderDetails extends BaseTest {
 //    }
     // Trả về false nếu field bị disable
 
-    public boolean CheckEnable(WebElement Element) {
-        return Element.isEnabled();
-    }
 
     public boolean CheckNull(String string) {
         if (string == "") {  //getText không trả null mà trả "" nếu không có giá trị
@@ -194,33 +200,6 @@ public class JobOrderDetails extends BaseTest {
         return false;
     }
 
-    public void DeleteJO(String JobNo) throws InterruptedException {//Delete khi đã ở trong 1 JO details
-        List<WebElement> Elements;
-        //Kiêm tra xem có đang ở list không -> nếu ở list thì vào details
-        Elements = driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
-        if (Elements.size() != 0) {
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '" + JobNo + "')]"))).click();
-            Thread.sleep(2000);
-        }
-        Elements = driver.findElements(By.xpath("//span[contains(text(), 'JO')]"));
-        if (Elements.size() > 0) {
-            WebElement btn_action = driver.findElement(By.xpath("//span[contains(text(), 'Actions')]//parent::button"));
-            js.executeScript("arguments[0].scrollIntoView({block: 'center'});", btn_action);
-            Thread.sleep(1000);//Đợi layout ổn định
-            btn_action.click();
-            WebElement btn_cancel = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), 'Cancel')]//parent::div")));
-            btn_cancel.click();
-            Thread.sleep(500);
-            List<WebElement> warnings = driver.findElements(By.xpath("//p[contains(text(),'confirm')]"));
-            Assert.assertNotEquals(warnings.size(), 0, "Không hiển thị warning khi delete JO");
-            WebElement btn_ok = driver.findElement(By.xpath("//span[contains(text(),'OK')]//parent::button"));
-            btn_ok.click();
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[@role='alert' and contains(.,'Cancel')]")));
-            wait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath("//*[@role='alert' and contains(.,'Cancel')]")));
-            status = driver.findElement(By.xpath("//span[text()= 'Cancel']"));
-            Assert.assertEquals(status.getText(), "CANCEL");
-        }
-    }
 
     public String getHblNo() {
         return hblNo;

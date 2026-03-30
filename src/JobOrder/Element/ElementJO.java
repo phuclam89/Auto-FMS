@@ -30,6 +30,12 @@ public class ElementJO {
     public WebElement getCheckbox_Destination_inland_transport() {
         return driver.findElement(By.xpath("//div[@name = 'desIsTransport']"));
     }
+    public WebElement getCheckbox_Destination_Customs() {
+        return driver.findElement(By.xpath("//div[@name = 'desIsCustoms']"));
+    }
+    public WebElement getCheckbox_Origin_Customs() {
+        return driver.findElement(By.xpath("//div[@name = 'originIsCustoms']"));
+    }
 
     public WebElement getCheckbox_Origin_inland_transport() {
         return driver.findElement(By.xpath("//div[@name = 'originIsTransport']"));

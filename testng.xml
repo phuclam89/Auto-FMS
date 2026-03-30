@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="SuiteDemo">
+    <test name="TestCaseDemo">
+        <classes>
+            <class name="JobOrder.Detail.JobOrderDetails">
+            <methods>
+                <include name="JobOrderBoth"/>
+                <include name="unSend"/>
+            </methods>
+            </class>
+        </classes>
+    </test>
+</suite>

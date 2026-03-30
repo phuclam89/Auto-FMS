@@ -30,27 +30,20 @@ public class JOControllerPending extends JobOrderDetails {
             elementJOBtn.btn_Unsend().click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[text() = 'Are you sure you want to unsend this Job Order?']")));
             elementJOBtn.btn_ok().click();
-            //Có 2 pic và có đủ status
-            if(checknullstatusPIC("DOC") && checknullstatusPIC("SERVICE")){
-                if(ElementJO.statusPICdoc().getText().equals("PENDING") && ElementJO.statusPICdoc().getText().equals("PENDING")){
-                wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(text(),'Unsend Job Order successfully')]")));
-                }else {
-                    wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(text(),'PIC Status must not be approved1')]")));
-                }
-            }else if(checknullstatusPIC("DOC")){
-                if(ElementJO.statusPICdoc().getText().equals("PENDING")){  //Chỉ có pic docs
-                    wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(text(),'Unsend Job Order successfully')]")));
-                }else {
-                    wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(text(),'PIC Status must not be approved2')]")));
-                }
-            }else if (checknullstatusPIC("SERVICE")){   //Chỉ có pic service
-                if(ElementJO.statusPICservice().getText().equals("PENDING")){
-                    wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(text(),'Unsend Job Order successfully')]")));
-                }else {
-                    wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(text(),'PIC Status must not be approved3')]")));
-                }
+            boolean hasDoc = checknullstatusPIC("DOC");
+            boolean hasService = checknullstatusPIC("SERVICE");
+            boolean isValid = false;
+            if(hasDoc && hasService){
+                isValid = ElementJO.statusPICdoc().getText().equals("PENDING") && ElementJO.statusPICservice().getText().equals("PENDING");;
+            } else if (hasDoc) {
+                isValid = ElementJO.statusPICdoc().getText().equals("PENDING");
+            } else if (hasService) {
+                isValid = ElementJO.statusPICservice().getText().equals("PENDING");
             }
-
+            String noti = isValid
+                    ? "Unsend Job Order successfully"
+                    : "PIC Status must not be approved";
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(text(),'"+noti+"')]")));
         }
     }
 

@@ -111,5 +111,14 @@ public class RateController extends JobOrderRate {
     public void createSellingRate_shipment() throws InterruptedException {
         addRowSellingRate("shipment");
     }
+    public void createSellingRate_customs() throws InterruptedException {
+        addRowSellingRate("customs");
+    }
+    public void createCostingRate_customs() throws InterruptedException {
+        addRowCostingRate("customs");
+    }
+    public void createSellingRate_transport() throws InterruptedException {
+        addRowSellingRate("transport");
+    }
 
 }

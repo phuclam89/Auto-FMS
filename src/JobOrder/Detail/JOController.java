@@ -11,7 +11,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
-
+import Enum.Type;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,6 +54,9 @@ public class JOController extends JobOrderDetails {
         }
         return "";
     }
+    public boolean CheckEnable(WebElement Element) {
+        return Element.isEnabled();
+    }
     public  void newJO() throws InterruptedException {
         WebElement btn_plus = driver.findElement(By.xpath("//button[@type = 'button' and contains(@aria-label,'Shift + Enter')]"));
         btn_plus.click();
@@ -75,6 +78,27 @@ public class JOController extends JobOrderDetails {
             Thread.sleep(2000);
             rateController.createCostingRate_shipment();
             Thread.sleep(2000);
+        }
+    }
+    public void createRate_haveShipmentandCustoms(String Jobno) throws InterruptedException {
+        List<WebElement> Elements;
+        Elements = driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
+        if (Elements.size() != 0) {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '" + Jobno + "')]"))).click();
+        }
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@id = 'code' and @value ='" + Jobno + "']")));
+        if (JOController.JOStatus().equals("Draft")) {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[text()= 'Rate']")));
+            ElementJO.getRatetab().click();
+            Thread.sleep(1000);
+            rateController.createSellingRate_shipment();
+            Thread.sleep(1000);
+            rateController.createCostingRate_shipment();
+            Thread.sleep(1000);
+            rateController.createSellingRate_customs();
+            Thread.sleep(1000);
+            rateController.createCostingRate_customs();
+            Thread.sleep(1000);
         }
     }
     public void createJobOrder(String ContMode, String Type, Boolean shipment, Boolean service) throws InterruptedException { //( Contmode ,Import/Export/, Có shipment thì truyền 1, Có service thì truyền 1
@@ -128,6 +152,17 @@ public class JOController extends JobOrderDetails {
             wait.until(ExpectedConditions.elementToBeClickable(elementJOBtn.getBtn_deletedepartmentPICDocument())).click();
         }
         if (service) {
+            js.executeScript("arguments[0].scrollIntoView({block: 'center'});", ElementJO.getCheckbox_Destination_Customs());
+            Thread.sleep(500);
+            if(Type.equals("IMPORT")){
+                wait.until(ExpectedConditions.elementToBeClickable(ElementJO.getCheckbox_Destination_Customs()));
+                ElementJO.getCheckbox_Destination_Customs().click();
+            }else {
+                wait.until(ExpectedConditions.elementToBeClickable(ElementJO.getCheckbox_Origin_Customs()));
+                ElementJO.getCheckbox_Origin_Customs().click();
+            }
+            js.executeScript("arguments[0].scrollIntoView({block: 'center'});", ElementJO.getPICLogsDepartment());
+            Thread.sleep(500);
             //Xử lý PIC Logs
             if (ElementJO.getPICLogsDepartment().getAttribute("value").equals("")) { //check rỗng
                 ElementJO.getPICLogsDepartment().sendKeys("Logistics");
@@ -156,6 +191,34 @@ public class JOController extends JobOrderDetails {
         elementJOBtn.btn_Save_inPopupSendJO().click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(text(),'successfully')]")));
     }
+    public void deleteJO(String JobNo) throws InterruptedException {//Delete khi đã ở trong 1 JO details
+        List<WebElement> Elements;
+        //Kiêm tra xem có đang ở list không -> nếu ở list thì vào details
+        Elements = driver.findElements(By.xpath("//span[@style= 'font-family: Roboto; font-size: 16px; font-weight: 500; color: rgb(0, 0, 0); user-select: text;' and text()='Sales']"));
+        if (Elements.size() != 0) {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), '" + JobNo + "')]"))).click();
+            Thread.sleep(2000);
+        }
+        Elements = driver.findElements(By.xpath("//span[contains(text(), 'JO')]"));
+        if (Elements.size() > 0) {
+            WebElement btn_action = driver.findElement(By.xpath("//span[contains(text(), 'Actions')]//parent::button"));
+            js.executeScript("arguments[0].scrollIntoView({block: 'center'});", btn_action);
+            Thread.sleep(1000);//Đợi layout ổn định
+            btn_action.click();
+            WebElement btn_cancel = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(), 'Cancel')]//parent::div")));
+            btn_cancel.click();
+            Thread.sleep(500);
+            List<WebElement> warnings = driver.findElements(By.xpath("//p[contains(text(),'confirm')]"));
+            Assert.assertNotEquals(warnings.size(), 0, "Không hiển thị warning khi delete JO");
+            WebElement btn_ok = driver.findElement(By.xpath("//span[contains(text(),'OK')]//parent::button"));
+            btn_ok.click();
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[@role='alert' and contains(.,'Cancel')]")));
+            wait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath("//*[@role='alert' and contains(.,'Cancel')]")));
+            status = driver.findElement(By.xpath("//span[text()= 'Cancel']"));
+            Assert.assertEquals(status.getText(), "CANCEL");
+        }
+    }
+
 
 
 
